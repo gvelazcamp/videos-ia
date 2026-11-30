@@ -1,0 +1,51 @@
+name: Verificar final suave Cardio en móvil
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/probar-cardio-final-suave.yml']
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - name: Registrar fotogramas y verificar la llegada
+        run: |
+          python -m http.server 8765 >/tmp/cardio-http.log 2>&1 &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          out=Path('/tmp/final');out.mkdir()
+          with sync_playwright() as p:
+              b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+              page=b.new_page(viewport={'width':412,'height':892},is_mobile=True,has_touch=True)
+              errors=[]
+              page.on('pageerror',lambda e:errors.append(str(e)))
+              page.goto('http://localhost:8765/serpiente-cardio-tv/cardio-anime-final-suave.html',wait_until='domcontentloaded')
+              page.locator('[data-km="10"]').click(timeout=30000)
+              page.wait_for_function('window.__runnerDebug?.goku.idleReady && window.__runnerDebug?.vegeta.idleReady',timeout=60000)
+              page.click('#nearEnd')
+              page.wait_for_timeout(800)
+              page.click('#reachEnd')
+              for i in range(8):
+                  page.wait_for_timeout(1000)
+                  page.screenshot(path=str(out/f'goku-{i+1}.png'))
+              assert page.evaluate('window.__finishDebug.stopped && window.__finishDebug.runnerOnScreen')
+              assert page.evaluate("window.__runnerDebug.goku.index==='idle'")
+              page.select_option('#runnerKind','vegeta')
+              page.wait_for_timeout(600)
+              assert page.evaluate("window.__runnerDebug.vegeta.index==='idle'")
+              page.screenshot(path=str(out/'vegeta-final.png'))
+              print(page.evaluate('JSON.stringify(window.__finishDebug)'))
+              assert not errors,errors
+              b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fotogramas-final-suave
+          path: /tmp/final
