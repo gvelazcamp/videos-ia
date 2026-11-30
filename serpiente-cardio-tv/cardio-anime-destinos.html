@@ -144,7 +144,7 @@ const spikeMaterial=new THREE.MeshStandardMaterial({color:0x24b5e8,side:THREE.Do
 // Evitar que el camino atraviese las casas o pase detrás de la meta.
 function limitRoadTo(meters){
  const end=Math.floor((meters+9-65)/step)*step;
- road.geometry.setDrawRange(0,Math.min(indices.length,Math.floor(end/step)*6));
+ road.geometry.setDrawRange(0,Math.min(indices.length,Math.round(end/step)*6));
  roadUnder.geometry.setDrawRange(0,Math.min(underIdx.length,Math.floor(end/(step*2))*48));
  spikeGeo.setDrawRange(0,Math.min(spikeInd.length,Math.floor(end/2.6)*6));
 }
@@ -384,7 +384,7 @@ function avanzarHasta(m){
    camera.position.copy(ahead).add(new THREE.Vector3(0,136,0));
    camera.up.set(0,0,1);
   }else{
-   camera.position.copy(p).add(new THREE.Vector3(0,viewMode==='elevada'?30:2.8,viewMode==='elevada'?22:7));
+   camera.position.copy(p).addScaledVector(runningFrame(t).tan,viewMode==='elevada'?-17:-8).add(new THREE.Vector3(0,viewMode==='elevada'?12:4.8,0));
    camera.up.set(0,1,0);
   }
  }
