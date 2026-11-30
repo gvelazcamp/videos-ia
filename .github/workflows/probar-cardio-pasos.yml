@@ -1,0 +1,80 @@
+name: Probar pasos reales en navegador
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/probar-cardio-pasos.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pruebas de detector con señal sintética
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const src=fs.readFileSync('serpiente-cardio-tv/pasos-web.js','utf8');
+          const {WebStepDetector}=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
+          const d=new WebStepDetector();
+          let count=0;
+          for(let t=0;t<2000;t+=20)count+=d.sample(0,0,9.81,t);
+          assert.equal(count,0);
+          for(let t=2000;t<8000;t+=20)count+=d.sample(0,0,9.81+3*Math.sin((t-2000)*2*Math.PI/600),t);
+          console.log('Pasos sintéticos:',count);assert(count>=8&&count<=11);
+          const before=count;
+          for(let t=8000;t<13000;t+=20)count+=d.sample(0,0,9.81,t);
+          assert(count<=before+1);
+          d.reset();count=0;
+          for(let t=0;t<6000;t+=20)count+=d.sample(0,0,9.81+0.12*Math.sin(t*.03),t);
+          assert.equal(count,0);
+          console.log('Reposo y movimiento débil: cero pasos');
+          JS
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - name: Verificar juego con eventos de acelerómetro simulados
+        run: |
+          python -m http.server 8765 >/tmp/cardio-http.log 2>&1 &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import json
+          with sync_playwright() as p:
+              b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+              page=b.new_page(viewport={'width':412,'height':892},is_mobile=True,has_touch=True)
+              errors=[]
+              page.on('pageerror',lambda e:errors.append(str(e)))
+              page.goto('http://localhost:8765/serpiente-cardio-tv/cardio-pasos-reales.html',wait_until='domcontentloaded')
+              page.locator('[data-km="10"]').click(timeout=30000)
+              page.wait_for_function('window.__runnerDebug?.goku.idleReady',timeout=60000)
+              page.click('#stepMode')
+              page.wait_for_function('window.__stepsDebug?.enabled')
+              before=page.evaluate('window.__stepsDebug.distance')
+              page.wait_for_timeout(1200)
+              assert page.evaluate('window.__stepsDebug.distance')==before
+              page.evaluate("""() => new Promise(resolve=>{
+                const start=performance.now();
+                const timer=setInterval(()=>{
+                  const t=performance.now()-start;
+                  const z=9.81+(t>1500&&t<7500?3*Math.sin((t-1500)*2*Math.PI/600):0);
+                  window.dispatchEvent(new DeviceMotionEvent('devicemotion',{accelerationIncludingGravity:{x:0,y:0,z},interval:20}));
+                  if(t>=9500){clearInterval(timer);resolve();}
+                },20);
+              })""")
+              page.wait_for_timeout(3000)
+              d=page.evaluate('window.__stepsDebug');print(json.dumps(d))
+              assert 6<=d['count']<=12 and d['distance']>before and not d['moving']
+              assert abs(d['distance']-d['earned'])<.001
+              page.wait_for_timeout(1500)
+              assert page.evaluate('window.__stepsDebug.distance')==d['distance']
+              page.screenshot(path='/tmp/pasos.png')
+              assert not errors,errors
+              b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prueba-pasos
+          path: /tmp/pasos.png
