@@ -33,6 +33,8 @@ export function createIdeogramDestination(THREE,scene,frame,km,roadMaterial){
  if(km===10){
   const R=cfg.radius, cy=-Math.sqrt(R*R-14*14);
   ell(world,0,cy,-14,R,R,R,grass);
+  const ringGeo=new THREE.SphereGeometry(R+.075,96,8,0,Math.PI*2,Math.PI/2-.105,.21);
+  add(world,ringGeo,white,0,cy,-14);
   // Bands of tinted turf following the sphere, with no barrier at the entrance.
   for(let i=0;i<12;i++){
     const a=i*Math.PI*2/12,x=Math.sin(a)*19,z=-14+Math.cos(a)*19;
@@ -97,7 +99,13 @@ export function createIdeogramDestination(THREE,scene,frame,km,roadMaterial){
   const band=add(building,new THREE.CylinderGeometry(1,1,1,48),blue,0,5,0);band.scale.set(13.5,1.5,10.6);
  }else if(km===10||km===20){
   cyl(building,0,cfg.houseH*.2,0,cfg.houseW*.42,cfg.houseW*.42,cfg.houseH*.4,bodyMat,40);
-  ell(building,0,cfg.houseH*.38,0,cfg.houseW*.45,cfg.houseH*.48,cfg.houseD*.52,roofMat);
+  if(km===10){
+   const dome=add(building,new THREE.SphereGeometry(1,40,24,0,Math.PI*2,0,Math.PI/2),bodyMat,0,cfg.houseH*.39,0);
+   dome.scale.set(cfg.houseW*.43,cfg.houseH*.49,cfg.houseD*.55);
+   const roof=add(building,new THREE.SphereGeometry(1,40,14,0,Math.PI*2,0,Math.PI*.24),roofMat,0,cfg.houseH*.39,0);
+   roof.scale.copy(dome.scale);
+   cyl(building,0,cfg.houseH*.83,0,2.7,2.9,.38,white);
+  }else ell(building,0,cfg.houseH*.38,0,cfg.houseW*.45,cfg.houseH*.48,cfg.houseD*.52,roofMat);
   if(km===20){box(building,-8,3,-1,9,6,10,bodyMat);const roof=add(building,new THREE.ConeGeometry(7.2,4,4),red,-8,7.8,-1);roof.rotation.y=Math.PI/4;}
  }else{
   box(building,0,3.5,0,cfg.houseW*.88,7,cfg.houseD,bodyMat);
