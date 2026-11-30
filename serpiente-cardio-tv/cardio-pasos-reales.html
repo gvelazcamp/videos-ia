@@ -104,7 +104,16 @@ body.realSteps:not(.arrival) #travel{bottom:12px}
 body.realSteps #travel #meetKaio{flex:0 1 160px}
 body.realSteps #note{display:none}
 body.realSteps #mission{bottom:64px;min-width:0;width:max-content}
-</style></head><body><img id="arrivalArt" src="./assets-ideogram/fidelidad/capsule-escena.webp" alt="Destino al final del Camino de la Serpiente" decoding="async"><div id="ui"><button id="stepMode" type="button">👟 Activar pasos reales</button><label id="strideLabel" hidden>Paso <select id="stride"><option value=".55">55 cm</option><option value=".65">65 cm</option><option value=".75" selected>75 cm</option><option value=".85">85 cm</option><option value="1">1 m</option></select></label><span id="stepStatus" role="status" hidden></span><button id="pause">Pausar</button><button id="view">Vista: corredor</button><label>Personaje <select id="runnerKind"><option value="goku">Goku</option><option value="vegeta">Vegeta</option></select></label><label>Velocidad <select id="speed"><option value="2.8" selected>Corredor · 10 km/h</option><option value="4.2">Rápido · 15 km/h</option><option value="7">Turbo · 25 km/h</option></select></label><button id="menuAgain" type="button">Cambiar ruta</button><label style="cursor:pointer;background:#17243cbf;border:1px solid #d7e4ff;border-radius:10px;padding:10px">♫ Cargar mi MP3<input id="musicFile" type="file" accept="audio/mpeg,audio/mp3,audio/*" style="display:none"></label><button id="musicToggle" disabled>♫ Pausar música</button><audio id="music" loop preload="none"></audio><span id="status">0 m / 5 km</span></div><div id="travel"><button id="forward" type="button">Avanzar +100 m</button><button id="nearEnd" type="button">Últimos 70 m</button><button id="reachEnd" type="button">Llegar al final</button><button id="meetKaio" type="button">Ver destino</button></div><div id="note">Camino de la Serpiente · destinos con escenario final</div><div id="mission" role="status">Elegí una distancia para comenzar</div><div id="prize"><div><div class="prizeText">¡LLEGASTE AL PLANETA DE KAIO-SAMA!</div><div class="ball">★</div><div class="subPrize">¡CONSEGUISTE LA PRIMERA ESFERA DEL DRAGÓN!</div></div></div><div id="kaioMeet" role="dialog" aria-modal="true" aria-labelledby="kaioHeading">
+#musicPlayer{display:flex;align-items:center;gap:7px;max-width:100%;min-width:0;padding:5px 7px;background:#17243ce8;border:1px solid #d7e4ff;border-radius:12px}
+.musicPick{cursor:pointer;font-size:13px;white-space:nowrap;padding:6px 3px}
+#musicToggle{white-space:nowrap;padding:8px 11px;font-weight:800}
+#musicToggle:disabled{opacity:.5}
+.musicTrack{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 7px;width:clamp(110px,23vw,240px);min-width:0}
+#musicName{font-size:12px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#musicTime{font-size:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#musicSeek{grid-column:1/-1;width:100%;height:12px;margin:0;accent-color:#ffe08a}
+@media(max-width:540px){#musicPlayer{flex:1 1 100%;padding:4px 7px}.musicTrack{width:auto;flex:1}.musicPick{font-size:12px}#musicToggle{font-size:12px}}
+</style></head><body><img id="arrivalArt" src="./assets-ideogram/fidelidad/capsule-escena.webp" alt="Destino al final del Camino de la Serpiente" decoding="async"><div id="ui"><button id="stepMode" type="button">👟 Activar pasos reales</button><label id="strideLabel" hidden>Paso <select id="stride"><option value=".55">55 cm</option><option value=".65">65 cm</option><option value=".75" selected>75 cm</option><option value=".85">85 cm</option><option value="1">1 m</option></select></label><span id="stepStatus" role="status" hidden></span><button id="pause">Pausar</button><button id="view">Vista: corredor</button><label>Personaje <select id="runnerKind"><option value="goku">Goku</option><option value="vegeta">Vegeta</option></select></label><label>Velocidad <select id="speed"><option value="2.8" selected>Corredor · 10 km/h</option><option value="4.2">Rápido · 15 km/h</option><option value="7">Turbo · 25 km/h</option></select></label><button id="menuAgain" type="button">Cambiar ruta</button><div id="musicPlayer" role="group" aria-label="Reproductor MP3"><label class="musicPick" for="musicFile">♫ Elegir canción</label><input id="musicFile" type="file" accept="audio/*,.mp3" hidden><button id="musicToggle" type="button" disabled aria-label="Reproducir música">▶ Play</button><div class="musicTrack"><span id="musicName" title="Ninguna canción seleccionada">Elegí un MP3</span><span id="musicTime">0:00 / 0:00</span><input id="musicSeek" type="range" min="0" max="1000" value="0" disabled aria-label="Posición de la canción"></div><audio id="music" loop preload="metadata"></audio></div><span id="status">0 m / 5 km</span></div><div id="travel"><button id="forward" type="button">Avanzar +100 m</button><button id="nearEnd" type="button">Últimos 70 m</button><button id="reachEnd" type="button">Llegar al final</button><button id="meetKaio" type="button">Ver destino</button></div><div id="note">Camino de la Serpiente · destinos con escenario final</div><div id="mission" role="status">Elegí una distancia para comenzar</div><div id="prize"><div><div class="prizeText">¡LLEGASTE AL PLANETA DE KAIO-SAMA!</div><div class="ball">★</div><div class="subPrize">¡CONSEGUISTE LA PRIMERA ESFERA DEL DRAGÓN!</div></div></div><div id="kaioMeet" role="dialog" aria-modal="true" aria-labelledby="kaioHeading">
  <div class="kaioSheet">
   <h2 id="kaioHeading">¡Llegaste al planeta de Kaio-sama!</h2>
   <img id="kaioImg" src="./assets-kaio/kaio-real.webp" onerror="this.onerror=null;this.src='./kaio-saludando.webp'" alt="Kaio-sama de Dragon Ball Z, recortado y con fondo transparente">
@@ -249,9 +258,35 @@ function updateMission(m){
  else label='Rumbo a '+selectedStage.name+' · faltan '+kilometers+' km';
  if(mission.textContent!==label)mission.textContent=label;
 }
-const music=document.querySelector('#music'),musicToggle=document.querySelector('#musicToggle');let musicURL=null;
-document.querySelector('#musicFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(musicURL)URL.revokeObjectURL(musicURL);musicURL=URL.createObjectURL(f);music.src=musicURL;musicToggle.disabled=false;musicToggle.textContent='♫ Pausar música';try{await music.play()}catch(err){musicToggle.textContent='♫ Reproducir música'}});
-musicToggle.onclick=async()=>{if(music.paused){try{await music.play();musicToggle.textContent='♫ Pausar música'}catch(err){musicToggle.textContent='♫ Reproducir música'}}else{music.pause();musicToggle.textContent='♫ Reproducir música'}};
+const music=document.querySelector('#music'),musicToggle=document.querySelector('#musicToggle');
+const musicName=document.querySelector('#musicName'),musicTime=document.querySelector('#musicTime'),musicSeek=document.querySelector('#musicSeek'),musicFile=document.querySelector('#musicFile');
+let musicURL=null,trackName='';
+function formatMusicTime(n){n=Number.isFinite(n)?Math.max(0,Math.floor(n)):0;return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
+function updateMusicUI(){
+ const playing=!!musicURL&&!music.paused&&!music.ended;
+ musicToggle.textContent=playing?'⏸ Pausa':'▶ Play';
+ musicToggle.setAttribute('aria-label',playing?'Pausar música':'Reproducir música');
+ musicTime.textContent=formatMusicTime(music.currentTime)+' / '+formatMusicTime(music.duration);
+ const ready=Number.isFinite(music.duration)&&music.duration>0;
+ musicSeek.disabled=!ready;
+ if(ready)musicSeek.value=Math.round(1000*music.currentTime/music.duration);else musicSeek.value=0;
+}
+async function playMusic(){try{await music.play();}catch(err){musicName.textContent=trackName+' · tocá Play';musicName.title=trackName;}updateMusicUI();}
+musicFile.addEventListener('change',async e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ music.pause();
+ if(musicURL)URL.revokeObjectURL(musicURL);
+ musicURL=URL.createObjectURL(f);music.src=musicURL;
+ trackName=f.name.replace(/\.[^.]+$/,'');
+ musicName.textContent=trackName;musicName.title=trackName;
+ musicToggle.disabled=false;updateMusicUI();
+ await playMusic();musicFile.value='';
+});
+musicToggle.onclick=async()=>{if(!musicURL)return;if(music.paused||music.ended)await playMusic();else music.pause();};
+musicSeek.addEventListener('input',()=>{if(Number.isFinite(music.duration)&&music.duration>0)music.currentTime=Number(musicSeek.value)/1000*music.duration;});
+for(const event of ['play','pause','ended','loadedmetadata','durationchange','timeupdate','seeked'])music.addEventListener(event,updateMusicUI);
+music.addEventListener('playing',()=>{musicName.textContent=trackName;updateMusicUI();});
+music.addEventListener('error',()=>{if(musicURL){musicName.textContent=trackName+' · no se pudo reproducir';updateMusicUI();}});
 let t=9,distance=0,paused=true,viewMode="corredor",last=performance.now(),rewarded=false,prizeUntil=0,arrived=false;
 const status=document.querySelector('#status'),prize=document.querySelector('#prize');
 let orbitYaw=0,orbitPitch=0,orbitZoom=1,dragPoint=null;
