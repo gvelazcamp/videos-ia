@@ -1,0 +1,61 @@
+name: Validar accesos reales cuatro destinos
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/probar-cardio-accesos.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright pillow
+      - run: playwright install --with-deps chromium
+      - name: Validar puertas, parada y fotogramas de cada destino
+        run: |
+          python -m http.server 8765 >/tmp/cardio-http.log 2>&1 &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          from PIL import Image
+          import base64, io, json
+          out=Path('/tmp/accesos');out.mkdir()
+          with sync_playwright() as p:
+              b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+              page=b.new_page(viewport={'width':412,'height':892},is_mobile=True,has_touch=True)
+              errors=[]
+              page.on('pageerror',lambda e:errors.append(str(e)))
+              page.goto('http://localhost:8765/serpiente-cardio-tv/cardio-anime-accesos.html',wait_until='domcontentloaded')
+              for km in [10,5,15,20]:
+                  if km!=10: page.click('#menuAgain')
+                  page.locator(f'[data-km="{km}"]').click(timeout=30000)
+                  page.wait_for_function('window.__runnerDebug?.goku.idleReady && window.__runnerDebug?.vegeta.idleReady && window.__arrivalDebug?.facade',timeout=60000)
+                  page.click('#nearEnd')
+                  page.wait_for_timeout(1000)
+                  page.screenshot(path=str(out/f'{km}-aproximacion.png'))
+                  page.click('#reachEnd')
+                  page.wait_for_function('window.__finishDebug?.stopped && window.__finishDebug.elapsed>=5.8',timeout=30000)
+                  page.wait_for_timeout(500)
+                  page.screenshot(path=str(out/f'{km}-final.png'))
+                  data=page.evaluate('({arrival:window.__arrivalDebug,finish:window.__finishDebug,runner:window.__runnerDebug.goku})')
+                  print('RESULTADO',km,json.dumps(data),flush=True)
+                  a=data['arrival'];f=data['finish']
+                  assert a['km']==km and a['facade'] and not a['overlay']
+                  assert a['roadGap']<.001 and a['landingGap']<.001
+                  assert a['doorGap']<.001 and a['pathDoorGap']<.06
+                  assert 4<=f['doorDistance']<=7 and f['runnerOnScreen'] and data['runner']['index']=='idle'
+                  if km==10: assert all(a['props'].values())
+                  im=Image.open(out/f'{km}-final.png').convert('RGB');im.thumbnail((310,570))
+                  buf=io.BytesIO();im.save(buf,'JPEG',quality=67,optimize=True)
+                  print('PREVIEW_'+str(km)+'='+base64.b64encode(buf.getvalue()).decode(),flush=True)
+              assert not errors,errors
+              b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fotogramas-cuatro-accesos
+          path: /tmp/accesos
