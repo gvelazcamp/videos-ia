@@ -44,11 +44,11 @@ export function createIdeogramDestination(THREE,scene,frame,km,roadMaterial){
   // Flat ellipse top: its surface is exactly at y=0, including bridge landing.
   const shape=new THREE.Shape();shape.absellipse(0,-L*.55,R,L,0,Math.PI*2,false,0);
   const g=new THREE.ExtrudeGeometry(shape,{depth:3.2,bevelEnabled:true,bevelThickness:.8,bevelSize:1,bevelSegments:3,curveSegments:64});
-  g.rotateX(-Math.PI/2);g.translate(0,-3.2,0);
+  g.rotateX(-Math.PI/2);g.translate(0,-4.05,0);
   // Shape y maps to -z; flip to put island ahead.
   g.rotateY(Math.PI);
   add(world,g,km===15?sand:grass);
-  ell(world,0,-5,-L*.55,R*.96,6,L*.96,stone);
+  ell(world,0,-7,-L*.55,R*.96,6,L*.96,stone);
   if(km===15){
    const water=mat(0x41b9bb,{metalness:.1,roughness:.3});
    cyl(world,0,-1.9,-L*.55,R+9,R+9,.65,water,80);
